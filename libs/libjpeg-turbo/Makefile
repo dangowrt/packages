@@ -15,6 +15,7 @@ PKG_CPE_ID:=cpe:/a:libjpeg-turbo:libjpeg-turbo
 
 # Allows ASM compilation for speed
 PKG_BUILD_FLAGS:=no-mips16
+HOST_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/host-build.mk
