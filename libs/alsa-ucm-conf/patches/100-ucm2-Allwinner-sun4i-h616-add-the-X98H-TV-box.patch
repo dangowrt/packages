@@ -1,0 +1,91 @@
+From ec6e6dc0a7f630216f74b5d79ba00fd413dd89f8 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Fri, 27 Nov 2026 16:52:22 +0000
+Subject: [PATCH] ucm2: Allwinner: sun4i-h616: add the X98H TV box
+
+The X98H, an H618 TV box, has no speaker and no headphone jack
+detection, only a line level stereo jack on the codec line out, and its
+left and right channels are wired crossed. The generic H616 profile
+switches a speaker amplifier and expects a headphone jack, and leaves
+the DAC outside the output mixers, so DAPM never powers the DAC and
+playback stalls.
+
+Select a profile by the board compatible that provides a single line
+out device, routes the DAC channels crossed into the mixers, enables
+the line out and sets it to its nominal level at boot.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ .../sun4i-h616/h616-audio-codec.conf          | 26 ++++++++++++++++---
+ ucm2/Allwinner/sun4i-h616/x98h-HiFi.conf      | 24 +++++++++++++++++
+ 2 files changed, 46 insertions(+), 4 deletions(-)
+ create mode 100644 ucm2/Allwinner/sun4i-h616/x98h-HiFi.conf
+
+diff --git a/ucm2/Allwinner/sun4i-h616/h616-audio-codec.conf b/ucm2/Allwinner/sun4i-h616/h616-audio-codec.conf
+index 240f41a..420e193 100644
+--- a/ucm2/Allwinner/sun4i-h616/h616-audio-codec.conf
++++ b/ucm2/Allwinner/sun4i-h616/h616-audio-codec.conf
+@@ -1,8 +1,26 @@
+ # UCM for Allwinner H616 Codec
+ 
+-Syntax 3
++Syntax 4
+ 
+-SectionUseCase."HiFi" {
+-	File "/Allwinner/sun4i-h616/HiFi.conf"
+-	Comment "Play HiFi quality Music"
++If.x98h {
++	Condition {
++		Type String
++		Haystack "${sys:firmware/devicetree/base/compatible}"
++		Needle "amediatech,x98h"
++	}
++	True {
++		SectionUseCase."HiFi" {
++			File "/Allwinner/sun4i-h616/x98h-HiFi.conf"
++			Comment "Play HiFi quality Music"
++		}
++
++		# The line out jack feeds external equipment at line level
++		BootSequence [
++			cset "name='Line Out Playback Volume' 31"
++		]
++	}
++	False.SectionUseCase."HiFi" {
++		File "/Allwinner/sun4i-h616/HiFi.conf"
++		Comment "Play HiFi quality Music"
++	}
+ }
+diff --git a/ucm2/Allwinner/sun4i-h616/x98h-HiFi.conf b/ucm2/Allwinner/sun4i-h616/x98h-HiFi.conf
+new file mode 100644
+index 0000000..4b4ff78
+--- /dev/null
++++ b/ucm2/Allwinner/sun4i-h616/x98h-HiFi.conf
+@@ -0,0 +1,24 @@
++# X98H TV box: a single line level stereo jack, its left and right
++# channels are wired crossed, so the DAC channels are routed crossed
++# in the output mixers.
++
++SectionDevice."Line1" {
++	Comment "Line Out"
++
++	EnableSequence [
++		cset "name='DAC Playback Switch' off"
++		cset "name='DAC Reversed Playback Switch' on"
++		cset "name='Line Out Source Playback Route' Stereo"
++		cset "name='Line Out Playback Switch' on"
++	]
++
++	DisableSequence [
++		cset "name='Line Out Playback Switch' off"
++		cset "name='DAC Reversed Playback Switch' off"
++	]
++
++	Value {
++		PlaybackMixerElem "Line Out"
++		PlaybackPCM "hw:${CardId},0"
++	}
++}
+-- 
+2.56.1
+
