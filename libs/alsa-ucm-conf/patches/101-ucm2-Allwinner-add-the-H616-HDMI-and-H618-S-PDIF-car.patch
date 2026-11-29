@@ -1,0 +1,100 @@
+From 323ebc7df3131b9b78ce1cff6ecd38713f28b3b8 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Fri, 27 Nov 2026 16:52:22 +0000
+Subject: [PATCH] ucm2: Allwinner: add the H616 HDMI and H618 S/PDIF cards
+
+The H616 HDMI output is a simple-audio-card named allwinner-hdmi that
+links the Audio Hub to the HDMI transmitter, and the X98H describes its
+S/PDIF output as a simple-audio-card named H618-SPDIF. Both carry a
+single playback PCM and need no mixer setup. Give each a HiFi use case
+with an HDMI or SPDIF device.
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ ucm2/Allwinner/sun50i-h616/H618-SPDIF.conf     | 8 ++++++++
+ ucm2/Allwinner/sun50i-h616/HDMI-HiFi.conf      | 7 +++++++
+ ucm2/Allwinner/sun50i-h616/SPDIF-HiFi.conf     | 7 +++++++
+ ucm2/Allwinner/sun50i-h616/allwinner-hdmi.conf | 8 ++++++++
+ ucm2/conf.d/simple-card/H618-SPDIF.conf        | 1 +
+ ucm2/conf.d/simple-card/allwinner-hdmi.conf    | 1 +
+ 6 files changed, 32 insertions(+)
+ create mode 100644 ucm2/Allwinner/sun50i-h616/H618-SPDIF.conf
+ create mode 100644 ucm2/Allwinner/sun50i-h616/HDMI-HiFi.conf
+ create mode 100644 ucm2/Allwinner/sun50i-h616/SPDIF-HiFi.conf
+ create mode 100644 ucm2/Allwinner/sun50i-h616/allwinner-hdmi.conf
+ create mode 120000 ucm2/conf.d/simple-card/H618-SPDIF.conf
+ create mode 120000 ucm2/conf.d/simple-card/allwinner-hdmi.conf
+
+diff --git a/ucm2/Allwinner/sun50i-h616/H618-SPDIF.conf b/ucm2/Allwinner/sun50i-h616/H618-SPDIF.conf
+new file mode 100644
+index 0000000..e9af59d
+--- /dev/null
++++ b/ucm2/Allwinner/sun50i-h616/H618-SPDIF.conf
+@@ -0,0 +1,8 @@
++# UCM for the S/PDIF output of Allwinner H618 TV boxes
++
++Syntax 4
++
++SectionUseCase."HiFi" {
++	File "/Allwinner/sun50i-h616/SPDIF-HiFi.conf"
++	Comment "Play HiFi quality Music"
++}
+diff --git a/ucm2/Allwinner/sun50i-h616/HDMI-HiFi.conf b/ucm2/Allwinner/sun50i-h616/HDMI-HiFi.conf
+new file mode 100644
+index 0000000..e958f06
+--- /dev/null
++++ b/ucm2/Allwinner/sun50i-h616/HDMI-HiFi.conf
+@@ -0,0 +1,7 @@
++SectionDevice."HDMI1" {
++	Comment "HDMI"
++
++	Value {
++		PlaybackPCM "hw:${CardId},0"
++	}
++}
+diff --git a/ucm2/Allwinner/sun50i-h616/SPDIF-HiFi.conf b/ucm2/Allwinner/sun50i-h616/SPDIF-HiFi.conf
+new file mode 100644
+index 0000000..604f7d9
+--- /dev/null
++++ b/ucm2/Allwinner/sun50i-h616/SPDIF-HiFi.conf
+@@ -0,0 +1,7 @@
++SectionDevice."SPDIF1" {
++	Comment "S/PDIF"
++
++	Value {
++		PlaybackPCM "hw:${CardId},0"
++	}
++}
+diff --git a/ucm2/Allwinner/sun50i-h616/allwinner-hdmi.conf b/ucm2/Allwinner/sun50i-h616/allwinner-hdmi.conf
+new file mode 100644
+index 0000000..f7b0bda
+--- /dev/null
++++ b/ucm2/Allwinner/sun50i-h616/allwinner-hdmi.conf
+@@ -0,0 +1,8 @@
++# UCM for the HDMI output of the Allwinner H616 Audio Hub
++
++Syntax 4
++
++SectionUseCase."HiFi" {
++	File "/Allwinner/sun50i-h616/HDMI-HiFi.conf"
++	Comment "Play HiFi quality Music"
++}
+diff --git a/ucm2/conf.d/simple-card/H618-SPDIF.conf b/ucm2/conf.d/simple-card/H618-SPDIF.conf
+new file mode 120000
+index 0000000..1913da1
+--- /dev/null
++++ b/ucm2/conf.d/simple-card/H618-SPDIF.conf
+@@ -0,0 +1 @@
++../../Allwinner/sun50i-h616/H618-SPDIF.conf
+\ No newline at end of file
+diff --git a/ucm2/conf.d/simple-card/allwinner-hdmi.conf b/ucm2/conf.d/simple-card/allwinner-hdmi.conf
+new file mode 120000
+index 0000000..9d71140
+--- /dev/null
++++ b/ucm2/conf.d/simple-card/allwinner-hdmi.conf
+@@ -0,0 +1 @@
++../../Allwinner/sun50i-h616/allwinner-hdmi.conf
+\ No newline at end of file
+-- 
+2.56.1
+
