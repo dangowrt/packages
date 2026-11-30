@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pipewire
 PKG_VERSION:=1.6.9
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://gitlab.freedesktop.org/pipewire/$(PKG_NAME)/-/archive/$(PKG_VERSION)
@@ -62,6 +62,7 @@ define Package/libpipewire
 	+PIPEWIRE_ALSA:alsa-lib \
 	+PIPEWIRE_PULSE_TUNNEL:libpulse \
 	+PIPEWIRE_UDEV:libudev-zero \
+	+PIPEWIRE_UDEV:libudev-zero-hotplug \
 	+PIPEWIRE_DBUS:libdbus \
 	+PIPEWIRE_BLUETOOTH:glib2 \
 	+PIPEWIRE_BLUETOOTH:bluez-libs \
@@ -160,8 +161,8 @@ config PIPEWIRE_UDEV
 	default y
 	help
 		Enumerate ALSA and V4L2 devices through udev, provided
-		by libudev-zero. libudev-zero reports devices added at
-		runtime only if kernel uevents are rebroadcast to it.
+		by libudev-zero, and follow them as they come and go
+		through its uevent rebroadcaster.
 
 config PIPEWIRE_DBUS
 	bool "D-Bus support"
@@ -433,10 +434,6 @@ define Package/pipewire/install
 
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/pipewire.init $(1)/etc/init.d/pipewire
-
-	# files/pipewire-hotplug (code commented out, not installed) outlines
-	# restarting the stack when a sound card is added or removed, as
-	# libudev-zero reports no hotplug events to the session manager
 
 	# pipewire-pulse (PulseAudio-compatible server) is optional
 	$(if $(CONFIG_PIPEWIRE_PULSE),$(CP) $(PKG_INSTALL_DIR)/usr/bin/pipewire-pulse $(1)/usr/bin/)
