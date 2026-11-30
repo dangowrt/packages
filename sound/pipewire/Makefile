@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pipewire
 PKG_VERSION:=1.6.9
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://gitlab.freedesktop.org/pipewire/$(PKG_NAME)/-/archive/$(PKG_VERSION)
@@ -99,9 +99,9 @@ define Package/pipewire
   # the ALSA devices into them; alsa-lib for the pipewire-alsa plugin
   DEPENDS:=audio-support +libpipewire +PIPEWIRE_ALSA:alsa-lib
   # supplementary groups for access to the ALSA playback, capture and MIDI
-  # devices; procd applies them (initgroups()) when dropping privileges to
-  # the pipewire user
-  USERID:=pipewire:pipewire:audio=29,audio-capture=32,midi=55
+  # devices and the V4L2 capture devices; procd applies them (initgroups())
+  # when dropping privileges to the pipewire user
+  USERID:=pipewire:pipewire:audio=29,audio-capture=32,midi=55,video-capture=36
 endef
 
 define Package/pipewire/description
