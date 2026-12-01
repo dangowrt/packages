@@ -18,7 +18,7 @@ Signed-off-by: Mirko Vogt <foss@mirko.in>
 ---
 --- a/libavutil/hwcontext_v4l2request.c
 +++ b/libavutil/hwcontext_v4l2request.c
-@@ -34,6 +34,18 @@
+@@ -35,6 +35,18 @@
  #include "hwcontext_v4l2request_internal.h"
  #include "mem.h"
  
