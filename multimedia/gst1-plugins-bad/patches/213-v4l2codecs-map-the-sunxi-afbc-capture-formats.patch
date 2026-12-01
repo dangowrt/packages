@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Daniel Golle <daniel@makrotopia.org>
+Date: Tue, 1 Dec 2026 10:25:09 +0000
+Subject: [PATCH] [commit message to be written by Daniel]
+
+Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+---
+ sys/v4l2codecs/gstv4l2format.c | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+--- a/sys/v4l2codecs/gstv4l2format.c
++++ b/sys/v4l2codecs/gstv4l2format.c
+@@ -30,6 +30,18 @@ GST_DEBUG_CATEGORY_EXTERN (gstv4l2codecs
+ #define V4L2_PIX_FMT_NC12 v4l2_fourcc('N', 'C', '1', '2')       /* Y/CbCr 4:2:0 (128b cols) */
+ #endif
+ 
++#ifndef V4L2_PIX_FMT_YUV420_8_AFBC_16X16_SPLIT
++#define V4L2_PIX_FMT_YUV420_8_AFBC_16X16_SPLIT v4l2_fourcc('A', 'S', '1', '2')
++#endif
++
++#ifndef V4L2_PIX_FMT_YUV420_10_AFBC_16X16_SPLIT
++#define V4L2_PIX_FMT_YUV420_10_AFBC_16X16_SPLIT v4l2_fourcc('A', 'S', '0', '1')
++#endif
++
++#define GST_V4L2_AFBC_16X16_SPLIT \
++    DRM_FORMAT_MOD_ARM_AFBC (AFBC_FORMAT_MOD_BLOCK_SIZE_16x16 | \
++        AFBC_FORMAT_MOD_SPARSE | AFBC_FORMAT_MOD_SPLIT)
++
+ typedef struct
+ {
+   guint32 v4l2_pix_fmt;
+@@ -42,6 +54,11 @@ typedef struct
+ /* *INDENT-OFF* */
+ /* Keep the same order as GST_V4L2_DEFAULT_VIDEO_FORMATS */
+ static const GstV4l2FormatDesc gst_v4l2_descriptions[] = {
++  /* First, so that a peer taking AFBC gets it over the linear formats */
++  {V4L2_PIX_FMT_YUV420_8_AFBC_16X16_SPLIT,  GST_VIDEO_FORMAT_UNKNOWN,
++      DRM_FORMAT_YUV420_8BIT,  GST_V4L2_AFBC_16X16_SPLIT, 1},
++  {V4L2_PIX_FMT_YUV420_10_AFBC_16X16_SPLIT, GST_VIDEO_FORMAT_UNKNOWN,
++      DRM_FORMAT_YUV420_10BIT, GST_V4L2_AFBC_16X16_SPLIT, 1},
+   {V4L2_PIX_FMT_NV20,             GST_VIDEO_FORMAT_NV16_10LE40,     DRM_FORMAT_INVALID, DRM_FORMAT_MOD_INVALID, 0},
+   {V4L2_PIX_FMT_NV16,             GST_VIDEO_FORMAT_NV16,            DRM_FORMAT_INVALID, DRM_FORMAT_MOD_INVALID, 0},
+   {V4L2_PIX_FMT_MT2110R,          GST_VIDEO_FORMAT_MT2110R,         DRM_FORMAT_INVALID, DRM_FORMAT_MOD_INVALID, 0},
+@@ -212,6 +229,14 @@ gst_v4l2_format_to_dma_drm_info (struct
+     return TRUE;
+   }
+ 
++  if (pix_mp->pixelformat == V4L2_PIX_FMT_YUV420_8_AFBC_16X16_SPLIT ||
++      pix_mp->pixelformat == V4L2_PIX_FMT_YUV420_10_AFBC_16X16_SPLIT) {
++    out_drm_info->vinfo.offset[0] = 0;
++    out_drm_info->vinfo.stride[0] = V4L2_TYPE_IS_MULTIPLANAR (fmt->type) ?
++        pix_mp->plane_fmt[0].bytesperline : pix->bytesperline;
++    return TRUE;
++  }
++
+   /*
+    * When single allocation formats are used for planar formats we need to
+    * extrapolate the per-plane stride. Do this check once to prevent
