@@ -198,8 +198,9 @@ define Package/libgstreamer1/install
 		./usr/lib/gstreamer-$(GST_VERSION)/libgst*.so \
 		$(1)/usr/lib/gstreamer-$(GST_VERSION)/ \
 	)
+	$(INSTALL_DIR) $(1)/usr/libexec/gstreamer-$(GST_VERSION)
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/libexec/gstreamer-$(GST_VERSION)/gst-plugin-scanner \
-		       $(1)/usr/lib/gstreamer-$(GST_VERSION)
+		       $(1)/usr/libexec/gstreamer-$(GST_VERSION)
 endef
 
 
